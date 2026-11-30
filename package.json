@@ -1,0 +1,23 @@
+{
+  "name": "sistema-automotriz-selenium",
+  "version": "1.0.0",
+  "description": "Pruebas automatizadas con Selenium WebDriver para el Sistema Automotriz - Gestión de Clientes",
+  "scripts": {
+    "test": "mocha \"tests/**/*.spec.js\" --timeout 30000 --reporter mochawesome --reporter-options reportDir=reports,reportFilename=reporte-pruebas,overwrite=true,charts=true,embeddedScreenshots=true,inlineAssets=true"
+  },
+  "keywords": [
+    "selenium",
+    "webdriver",
+    "mocha",
+    "mochawesome",
+    "qa",
+    "automated-testing"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "mocha": "^10.8.2",
+    "mochawesome": "^7.1.3",
+    "selenium-webdriver": "^4.27.0"
+  }
+}

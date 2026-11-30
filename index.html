@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Automotriz - Gestión de Clientes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-overlay">
+    <div class="login-card">
+      <div class="login-logo">
+        <span class="login-logo-icon">🔧</span>
+        <h1 class="login-title">Sistema Automotriz</h1>
+        <p class="login-subtitle">Gestión de Clientes</p>
+      </div>
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label>👤 Usuario</label>
+          <input type="text" id="loginUser" placeholder="Ingrese su usuario" required autocomplete="username" maxlength="30">
+        </div>
+        <div class="form-group">
+          <label>🔒 Contraseña</label>
+          <input type="password" id="loginPass" placeholder="Ingrese su contraseña" required autocomplete="current-password" maxlength="50">
+        </div>
+        <small id="loginError" class="login-error" style="display:none;">⚠️ Usuario o contraseña incorrectos.</small>
+        <button type="submit" class="btn btn-primary login-btn">Iniciar Sesión</button>
+      </form>
+      <p class="login-hint">Acceso exclusivo para Administrador</p>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header" id="appHeader" style="display:none;">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🔧</span>
+        <span class="logo-text">Sistema Automotriz</span>
+      </div>
+      <div class="header-user">
+        <span class="header-user-info">👤 Administrador</span>
+        <button id="btnLogout" class="btn btn-sm btn-logout">Cerrar Sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main" id="appMain" style="display:none;">
+
+    <!-- NAVEGACIÓN DE MÓDULOS -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="buscar">
+        🔍 Buscar Cliente
+      </button>
+      <button class="tab" data-tab="crear">
+        ➕ Crear Cliente
+      </button>
+      <button class="tab" data-tab="editar">
+        ✏️ Editar Cliente
+      </button>
+      <button class="tab" data-tab="desactivar">
+        🗑️ Desactivar Cliente
+      </button>
+    </nav>
+
+    <!-- =============================== -->
+    <!-- MÓDULO 1: BUSCAR CLIENTE (READ) -->
+    <!-- =============================== -->
+    <section id="tab-buscar" class="tab-content active">
+      <div class="card">
+        <h2 class="card-title">🔍 Buscar Cliente</h2>
+        <p class="card-desc">Busca por nombre, teléfono o documento de identidad. Los resultados se filtran en tiempo real.</p>
+
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Escribe nombre, teléfono o documento..." autocomplete="off" maxlength="60">
+          <button id="btnClearSearch" class="btn btn-sm btn-secondary" style="display:none;">Limpiar</button>
+        </div>
+
+        <!-- Resultados -->
+        <div id="searchResults" class="client-list">
+          <!-- Se llena dinámicamente -->
+        </div>
+
+        <!-- Sin resultados -->
+        <div id="searchEmpty" class="empty-state" style="display:none;">
+          <p>😕 No se encontraron clientes con esos datos.</p>
+          <button id="btnGoToCreateFromSearch" class="btn btn-primary">➕ Registrar Nuevo Cliente</button>
+        </div>
+      </div>
+
+      <!-- Panel de detalle del cliente seleccionado -->
+      <div id="clientDetail" class="card" style="display:none;">
+        <div class="detail-header">
+          <div>
+            <h2 id="detailName" class="detail-name">—</h2>
+            <span id="detailBadge" class="badge badge-active">Activo</span>
+          </div>
+          <div class="detail-actions">
+            <button id="btnDetailEdit" class="btn btn-sm btn-secondary">✏️ Editar</button>
+            <button id="btnDetailOrder" class="btn btn-sm btn-success">📋 Abrir Orden</button>
+            <button id="btnDetailVehicle" class="btn btn-sm btn-dark">🚗 Agregar Vehículo</button>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-field">
+            <span class="detail-label">Documento</span>
+            <span id="detailDoc" class="detail-value">—</span>
+          </div>
+          <div class="detail-field">
+            <span class="detail-label">Teléfono</span>
+            <span id="detailPhone" class="detail-value">—</span>
+          </div>
+          <div class="detail-field">
+            <span class="detail-label">Correo</span>
+            <span id="detailEmail" class="detail-value">—</span>
+          </div>
+          <div class="detail-field">
+            <span class="detail-label">Dirección</span>
+            <span id="detailAddress" class="detail-value">—</span>
+          </div>
+        </div>
+
+        <!-- Vehículos del cliente -->
+        <h3 class="section-subtitle">🚗 Vehículos Asociados</h3>
+        <div id="detailVehicles" class="vehicle-list">
+          <p class="text-muted">Sin vehículos registrados.</p>
+        </div>
+
+        <!-- Historial de Órdenes -->
+        <h3 class="section-subtitle">📋 Historial de Órdenes</h3>
+        <div id="detailOrders" class="order-list">
+          <p class="text-muted">Sin órdenes registradas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================== -->
+    <!-- MÓDULO 2: CREAR CLIENTE (CREATE) -->
+    <!-- =============================== -->
+    <section id="tab-crear" class="tab-content">
+      <div class="card">
+        <h2 class="card-title">➕ Registrar Nuevo Cliente</h2>
+        <p class="card-desc">Ingresa los datos básicos del cliente. Los campos con <span class="required">*</span> son obligatorios.</p>
+
+        <form id="formCreate" class="form">
+          <div class="form-group">
+            <label>Documento de Identidad <span class="required">*</span></label>
+            <input type="text" id="createDoc" placeholder="Ej: 12.345.678-9" required maxlength="20">
+            <small id="createDocHint" class="hint">Se verifica duplicidad automáticamente. Máx. 20 caracteres.</small>
+            <small id="createDocError" class="hint hint-error" style="display:none;">⚠️ Este documento ya está registrado.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Nombre Completo <span class="required">*</span></label>
+            <input type="text" id="createName" placeholder="Ej: Carlos Silva Mendoza" required maxlength="60">
+          </div>
+
+          <div class="form-group">
+            <label>Teléfono <span class="required">*</span></label>
+            <input type="tel" id="createPhone" placeholder="Ej: +56 9 8765 4321" required maxlength="20">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Correo Electrónico</label>
+              <input type="email" id="createEmail" placeholder="cliente@correo.com" maxlength="60">
+            </div>
+            <div class="form-group">
+              <label>Tipo de Cliente</label>
+              <select id="createType">
+                <option value="Particular">Particular</option>
+                <option value="Empresa">Empresa / Flotilla</option>
+                <option value="Convenio">Convenio</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Dirección</label>
+            <input type="text" id="createAddress" placeholder="Ej: Av. Providencia 1234" maxlength="100">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Guardar Cliente</button>
+            <button type="reset" class="btn btn-secondary">Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Mensaje post-creación exitosa -->
+      <div id="createSuccess" class="card card-success" style="display:none;">
+        <h3>✅ ¡Cliente registrado con éxito!</h3>
+        <p id="createSuccessName" class="text-bold">—</p>
+        <p>¿Qué deseas hacer ahora?</p>
+        <div class="post-actions">
+          <button id="btnPostOrder" class="btn btn-success">📋 Crear Orden de Servicio</button>
+          <button id="btnPostVehicle" class="btn btn-dark">🚗 Registrar Vehículo</button>
+          <button id="btnPostView" class="btn btn-secondary">🔍 Ver Ficha del Cliente</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================== -->
+    <!-- MÓDULO 3: EDITAR CLIENTE (UPDATE)  -->
+    <!-- ================================== -->
+    <section id="tab-editar" class="tab-content">
+      <div class="card">
+        <h2 class="card-title">✏️ Editar Cliente</h2>
+        <p class="card-desc">Busca el cliente que deseas modificar, luego edita sus datos.</p>
+
+        <!-- Mini buscador para editar -->
+        <div class="search-bar">
+          <input type="text" id="editSearchInput" placeholder="Buscar cliente para editar..." autocomplete="off" maxlength="60">
+        </div>
+        <div id="editSearchResults" class="client-list client-list-compact">
+          <!-- Se llena dinámicamente -->
+        </div>
+        <div id="editSearchEmpty" class="empty-state" style="display:none;">
+          <p>No se encontró el cliente.</p>
+        </div>
+      </div>
+
+      <!-- Formulario de edición (aparece cuando se selecciona un cliente) -->
+      <div id="editFormCard" class="card" style="display:none;">
+        <h3 class="card-title">Editando: <span id="editingClientName">—</span></h3>
+
+        <form id="formEdit" class="form">
+          <input type="hidden" id="editId">
+
+          <div class="form-group">
+            <label>Documento de Identidad</label>
+            <input type="text" id="editDoc" disabled class="input-disabled">
+            <small class="hint">El documento no se puede cambiar.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Nombre Completo <span class="required">*</span></label>
+            <input type="text" id="editName" required maxlength="60">
+          </div>
+
+          <div class="form-group">
+            <label>Teléfono <span class="required">*</span></label>
+            <input type="tel" id="editPhone" required maxlength="20">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Correo Electrónico</label>
+              <input type="email" id="editEmail" maxlength="60">
+            </div>
+            <div class="form-group">
+              <label>Tipo de Cliente</label>
+              <select id="editType">
+                <option value="Particular">Particular</option>
+                <option value="Empresa">Empresa / Flotilla</option>
+                <option value="Convenio">Convenio</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Dirección</label>
+            <input type="text" id="editAddress" maxlength="100">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+            <button type="button" id="btnCancelEdit" class="btn btn-secondary">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================== -->
+    <!-- MÓDULO 4: DESACTIVAR CLIENTE (DELETE)  -->
+    <!-- ====================================== -->
+    <section id="tab-desactivar" class="tab-content">
+      <div class="card">
+        <h2 class="card-title">🗑️ Desactivar / Reactivar Cliente</h2>
+        <p class="card-desc">Busca el cliente para desactivar su perfil. Los clientes desactivados no pueden recibir nuevas órdenes, pero su historial se conserva intacto.</p>
+
+        <!-- Mini buscador -->
+        <div class="search-bar">
+          <input type="text" id="deactSearchInput" placeholder="Buscar cliente para desactivar..." autocomplete="off" maxlength="60">
+        </div>
+        <div id="deactSearchResults" class="client-list client-list-compact">
+          <!-- Se llena dinámicamente -->
+        </div>
+        <div id="deactSearchEmpty" class="empty-state" style="display:none;">
+          <p>No se encontró el cliente.</p>
+        </div>
+      </div>
+
+      <!-- Panel de confirmación -->
+      <div id="deactPanel" class="card" style="display:none;">
+        <div id="deactInfoActive" style="display:none;">
+          <div class="warning-box">
+            <h3>⚠️ ¿Desactivar a <span id="deactClientName">—</span>?</h3>
+            <ul>
+              <li>No se podrán emitir nuevas órdenes de servicio a su nombre.</li>
+              <li>No aparecerá en las búsquedas para nuevos trabajos.</li>
+              <li><strong>Su historial de servicios y comprobantes se conserva intacto</strong> para reportes.</li>
+            </ul>
+            <div class="form-actions">
+              <button id="btnConfirmDeactivate" class="btn btn-danger">🗑️ Confirmar Desactivación</button>
+              <button id="btnCancelDeactivate" class="btn btn-secondary">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="deactInfoInactive" style="display:none;">
+          <div class="info-box">
+            <h3>ℹ️ <span id="deactClientNameInactive">—</span> está inactivo</h3>
+            <p>Este cliente ya se encuentra desactivado. ¿Deseas reactivarlo?</p>
+            <div class="form-actions">
+              <button id="btnReactivate" class="btn btn-success">✅ Reactivar Cliente</button>
+              <button id="btnCancelReactivate" class="btn btn-secondary">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Agregar Vehículo -->
+  <div id="modalVehicle" class="modal-overlay" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🚗 Asociar Vehículo</h3>
+        <button id="btnCloseVehicle" class="modal-close">&times;</button>
+      </div>
+      <form id="formVehicle" class="form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Placa / Patente <span class="required">*</span></label>
+            <input type="text" id="vPlate" placeholder="AB-CD-12" required style="text-transform:uppercase;" maxlength="10">
+          </div>
+          <div class="form-group">
+            <label>Año <span class="required">*</span></label>
+            <input type="number" id="vYear" placeholder="2022" min="1970" max="2030" required oninput="if(this.value.length > 4) this.value = this.value.slice(0, 4);">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Marca <span class="required">*</span></label>
+            <input type="text" id="vBrand" placeholder="Toyota" required maxlength="30">
+          </div>
+          <div class="form-group">
+            <label>Modelo <span class="required">*</span></label>
+            <input type="text" id="vModel" placeholder="Corolla" required maxlength="30">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Color</label>
+            <input type="text" id="vColor" placeholder="Blanco" maxlength="25">
+          </div>
+          <div class="form-group">
+            <label>Kilometraje</label>
+            <input type="number" id="vMileage" placeholder="45000" min="0" max="9999999" oninput="if(this.value.length > 7) this.value = this.value.slice(0, 7);">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">💾 Guardar Vehículo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Crear Orden de Servicio -->
+  <div id="modalOrder" class="modal-overlay" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📋 Abrir Orden de Servicio</h3>
+        <button id="btnCloseOrder" class="modal-close">&times;</button>
+      </div>
+      <form id="formOrder" class="form">
+        <div class="form-group">
+          <label>Vehículo <span class="required">*</span></label>
+          <select id="orderVehicle" required></select>
+        </div>
+        <div class="form-group">
+          <label>Tipo de Servicio</label>
+          <select id="orderServiceType">
+            <option>Mantenimiento Preventivo</option>
+            <option>Revisión de Frenos</option>
+            <option>Diagnóstico Electrónico</option>
+            <option>Reparación Mecánica</option>
+            <option>Alineación y Balanceo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Motivo / Falla Reportada <span class="required">*</span></label>
+          <textarea id="orderSymptoms" rows="3" placeholder="Describa la falla o el servicio requerido..." required maxlength="300"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-success">✅ Generar Orden</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer class="footer" id="appFooter" style="display:none;">
+    <p>Sistema Automotriz © 2026 — Gestión de Clientes (CRUD)</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
