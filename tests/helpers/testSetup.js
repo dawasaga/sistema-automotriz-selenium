@@ -7,6 +7,7 @@ const addContext = require('mochawesome/addContext');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 const SCREENSHOTS_DIR = path.join(ROOT_DIR, 'reports', 'screenshots');
+const SLOW_MO_MS = parseInt(process.env.SLOW_MO || '0', 10);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -110,6 +111,7 @@ async function switchTab(driver, tabName) {
   const tabBtn = await driver.findElement(By.css(`.tab[data-tab="${tabName}"]`));
   await tabBtn.click();
   await waitVisible(driver, By.id(`tab-${tabName}`));
+  if (SLOW_MO_MS > 0) await driver.sleep(SLOW_MO_MS);
 }
 
 /**
@@ -130,6 +132,7 @@ async function clearAndType(driver, locator, text) {
   if (text !== '') {
     await el.sendKeys(text);
   }
+  if (SLOW_MO_MS > 0) await driver.sleep(SLOW_MO_MS);
   return el;
 }
 
@@ -139,6 +142,7 @@ async function clearAndType(driver, locator, text) {
  */
 async function captureAndAttach(testContext, driver, filename) {
   if (!driver) return;
+  if (SLOW_MO_MS > 0) await driver.sleep(SLOW_MO_MS);
   fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
   const base64 = await driver.takeScreenshot();
   const safeName = filename.replace(/[^a-zA-Z0-9_-]/g, '_');
