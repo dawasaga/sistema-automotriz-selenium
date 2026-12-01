@@ -43,9 +43,4 @@ Al finalizar la ejecución:
     └── 05_desactivar_cliente.spec.js # HU-05: Desactivar y Reactivar Cliente (Delete)
 ```
 
-## Cobertura de Pruebas
 
-Cada historia de usuario incluye los 3 tipos de prueba requeridos:
-- **Camino feliz** (flujo exitoso)
-- **Prueba negativa** (validación de errores / bloqueos)
-- **Prueba de límites** (longitudes máximas y cancelación en límite de flujo)
